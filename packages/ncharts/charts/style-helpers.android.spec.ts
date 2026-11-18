@@ -6,33 +6,66 @@ vi.mock('@nativescript/core', () => {
     public ios: any;
     public android: number;
 
-    constructor(_value: string | number) {
-      this.ios = { mockUIColor: true };
-      this.android = 0xff112233;
+    constructor(value: string | number) {
+      this.ios = undefined;
+      this.android = typeof value === 'number' ? value : parseInt(value.replace('#', ''), 16);
     }
   }
 
-  class MockView {}
-
   class MockProperty {
-    constructor(_options: any) {}
     register(_target: any) {}
   }
 
   return {
     Color: MockColor,
-    View: MockView,
+    View: class {},
     Property: MockProperty,
     CSSType: () => (target: any) => target,
   };
 });
 
+// These modules subclass native classes at load time, which needs the Android runtime.
+vi.mock('./default-marker.android', () => ({ NChartsDefaultMarker: {} }));
+vi.mock('./formatters/date-formatters.android', () => ({ NSDateAxisValueFormatter: {} }));
+vi.mock('./formatters/custom-labels-array-formatter.android', () => ({
+  NSCustomLabelsArrayFormatter: class {
+    constructor(public labels: string[]) {}
+  },
+}));
+vi.mock('./formatters/suffix-value-formatter.android', () => ({ NSSuffixValueFormatter: {} }));
+
+/** A native object that answers any method call with a vi.fn(). */
+function fakeNative(props: Record<string, any> = {}): any {
+  return new Proxy(props, {
+    get(target, key) {
+      if (typeof key === 'string' && !(key in target)) target[key] = vi.fn();
+      return target[key as any];
+    },
+  });
+}
+
+/** Stands in for MPAndroidChart's abstract ValueFormatter, which NativeScript subclasses from an implementation object. */
+class FakeValueFormatter {
+  constructor(public impl: any) {}
+}
+
 describe('style-helpers Android', () => {
+  let formatterPkg: Record<string, any>;
+
   beforeEach(() => {
+    formatterPkg = {
+      IndexAxisValueFormatter: class {
+        constructor(public indexLabels: unknown) {}
+      },
+      LargeValueFormatter: class {},
+      PercentFormatter: class {},
+      ValueFormatter: FakeValueFormatter,
+    };
     (globalThis as any).com = {
       github: {
         mikephil: {
           charting: {
+            formatter: formatterPkg,
             components: {
               Legend: {
                 LegendHorizontalAlignment: { LEFT: 'LEFT', CENTER: 'CENTER', RIGHT: 'RIGHT' },
@@ -61,32 +94,15 @@ describe('style-helpers Android', () => {
   });
 
   it('applies no data text color', () => {
-    const nativeChart: any = { setNoDataTextColor: vi.fn() };
+    const nativeChart = fakeNative();
     applyNoDataTextColorAndroid(nativeChart, '#FFFFFF');
-    expect(nativeChart.setNoDataTextColor).toHaveBeenCalledWith(0xff112233);
+    expect(nativeChart.setNoDataTextColor).toHaveBeenCalledWith(0xffffff);
   });
 
   it('applies legend styling and mappings', () => {
-    const nativeLegend: any = {
-      setEnabled: vi.fn(),
-      setTextColor: vi.fn(),
-      setTextSize: vi.fn(),
-      setHorizontalAlignment: vi.fn(),
-      setVerticalAlignment: vi.fn(),
-      setOrientation: vi.fn(),
-      setDirection: vi.fn(),
-      setForm: vi.fn(),
-      setWordWrapEnabled: vi.fn(),
-      setMaxSizePercent: vi.fn(),
-      setDrawInside: vi.fn(),
-      setFormSize: vi.fn(),
-      setXEntrySpace: vi.fn(),
-      setYEntrySpace: vi.fn(),
-      setFormToTextSpace: vi.fn(),
-    };
-    const nativeChart: any = { getLegend: () => nativeLegend };
+    const nativeLegend = fakeNative();
 
-    applyLegendAndroid(nativeChart, {
+    applyLegendAndroid(fakeNative({ getLegend: () => nativeLegend }), {
       enabled: true,
       textColor: '#FFFFFF',
       textSize: 14,
@@ -98,7 +114,7 @@ describe('style-helpers Android', () => {
     });
 
     expect(nativeLegend.setEnabled).toHaveBeenCalledWith(true);
-    expect(nativeLegend.setTextColor).toHaveBeenCalledWith(0xff112233);
+    expect(nativeLegend.setTextColor).toHaveBeenCalledWith(0xffffff);
     expect(nativeLegend.setTextSize).toHaveBeenCalledWith(14);
     expect(nativeLegend.setHorizontalAlignment).toHaveBeenCalledWith('RIGHT');
     expect(nativeLegend.setVerticalAlignment).toHaveBeenCalledWith('TOP');
@@ -108,123 +124,47 @@ describe('style-helpers Android', () => {
   });
 
   it('applies x axis styling and position mapping', () => {
-    const nativeXAxis: any = {
-      setEnabled: vi.fn(),
-      setTextColor: vi.fn(),
-      setTextSize: vi.fn(),
-      setPosition: vi.fn(),
-      setLabelCount: vi.fn(),
-      setDrawGridLines: vi.fn(),
-      setDrawAxisLine: vi.fn(),
-      setDrawLabels: vi.fn(),
-      setGridColor: vi.fn(),
-      setGridLineWidth: vi.fn(),
-      setAxisLineColor: vi.fn(),
-      setAxisLineWidth: vi.fn(),
-      setAxisMinimum: vi.fn(),
-      setAxisMaximum: vi.fn(),
-      setGranularity: vi.fn(),
-      setGranularityEnabled: vi.fn(),
-      setCenterAxisLabels: vi.fn(),
-      setLabelRotationAngle: vi.fn(),
-      setAvoidFirstLastClipping: vi.fn(),
-    };
-    const nativeChart: any = { getXAxis: () => nativeXAxis };
-    const retainedChartObjects: any[] = [];
-    applyXAxisAndroid(
-      nativeChart,
-      {
-        enabled: true,
-        textColor: '#FFFFFF',
-        textSize: 12,
-        position: 'TOP_INSIDE',
-        labelCount: 5,
-        labelCountForce: true,
-      },
-      retainedChartObjects,
-    );
+    const nativeXAxis = fakeNative();
+
+    applyXAxisAndroid(fakeNative({ getXAxis: () => nativeXAxis }), {
+      enabled: true,
+      textColor: '#FFFFFF',
+      textSize: 12,
+      position: 'TOP_INSIDE',
+      labelCount: 5,
+      labelCountForce: true,
+    });
 
     expect(nativeXAxis.setEnabled).toHaveBeenCalledWith(true);
-    expect(nativeXAxis.setTextColor).toHaveBeenCalledWith(0xff112233);
+    expect(nativeXAxis.setTextColor).toHaveBeenCalledWith(0xffffff);
     expect(nativeXAxis.setTextSize).toHaveBeenCalledWith(12);
     expect(nativeXAxis.setPosition).toHaveBeenCalledWith('TOP_INSIDE');
     expect(nativeXAxis.setLabelCount).toHaveBeenCalledWith(5, true);
   });
 
-  it('applies a string[] x-axis valueFormatter as an IndexAxisValueFormatter', () => {
-    const indexFormatterInstances: Array<{ labels: unknown }> = [];
-    (globalThis as any).com.github.mikephil.charting.formatter = {
-      IndexAxisValueFormatter: class {
-        public labels: unknown;
-        constructor(labels: unknown) {
-          this.labels = labels;
-          indexFormatterInstances.push(this);
-        }
-      },
-    };
+  it('labels the x axis by index from a string[] valueFormatter and retains the formatter', () => {
+    const nativeXAxis = fakeNative();
+    const retainedChartObjects: any[] = [];
 
-    const nativeXAxis: any = {
-      setEnabled: vi.fn(),
-      setDrawGridLines: vi.fn(),
-      setDrawAxisLine: vi.fn(),
-      setDrawLabels: vi.fn(),
-      setValueFormatter: vi.fn(),
-    };
-    const nativeChart: any = { getXAxis: () => nativeXAxis };
+    applyXAxisAndroid(fakeNative({ getXAxis: () => nativeXAxis }), { valueFormatter: ['Personal Injury Risk', 'Line of Fire', 'Work Practices'] }, retainedChartObjects);
 
-    applyXAxisAndroid(nativeChart, {
-      valueFormatter: ['Personal Injury Risk', 'Line of Fire', 'Work Practices'],
-    });
-
-    expect(nativeXAxis.setValueFormatter).toHaveBeenCalledTimes(1);
-    const formatter = nativeXAxis.setValueFormatter.mock.calls[0][0];
-    expect(formatter).toBe(indexFormatterInstances[0]);
-    expect(formatter.labels).toEqual(['Personal Injury Risk', 'Line of Fire', 'Work Practices']);
+    const applied = nativeXAxis.setValueFormatter.mock.lastCall[0];
+    expect(applied.labels).toEqual(['Personal Injury Risk', 'Line of Fire', 'Work Practices']);
+    expect(retainedChartObjects).toContain(applied);
   });
 
   it('resolveAxisValueFormatterAndroid returns undefined for missing/unknown formatter', () => {
-    (globalThis as any).com.github.mikephil.charting.formatter = {
-      IndexAxisValueFormatter: class {},
-    };
-
     expect(resolveAxisValueFormatterAndroid({})).toBeUndefined();
     expect(resolveAxisValueFormatterAndroid({ valueFormatter: 'unknown' as any })).toBeUndefined();
-    expect(resolveAxisValueFormatterAndroid({ valueFormatter: ['a'] })).not.toBeUndefined();
   });
 
-  it("resolves 'largeValue' to MPAndroidChart's LargeValueFormatter", () => {
-    const ctorCalls: Array<string> = [];
-    (globalThis as any).com.github.mikephil.charting.formatter = {
-      LargeValueFormatter: class {
-        constructor() {
-          ctorCalls.push('largeValue');
-        }
-      },
-    };
-
-    const formatter = resolveAxisValueFormatterAndroid({ valueFormatter: 'largeValue' });
-    expect(formatter).toBeInstanceOf((globalThis as any).com.github.mikephil.charting.formatter.LargeValueFormatter);
-    expect(ctorCalls).toEqual(['largeValue']);
+  it("resolves 'largeValue' and 'percent' to MPAndroidChart's built-in formatters", () => {
+    expect(resolveAxisValueFormatterAndroid({ valueFormatter: 'largeValue' })).toBeInstanceOf(formatterPkg.LargeValueFormatter);
+    expect(resolveAxisValueFormatterAndroid({ valueFormatter: 'percent' })).toBeInstanceOf(formatterPkg.PercentFormatter);
   });
 
-  it("resolves 'percent' to MPAndroidChart's PercentFormatter", () => {
-    const ctorCalls: Array<string> = [];
-    (globalThis as any).com.github.mikephil.charting.formatter = {
-      PercentFormatter: class {
-        constructor() {
-          ctorCalls.push('percent');
-        }
-      },
-    };
-
-    const formatter = resolveAxisValueFormatterAndroid({ valueFormatter: 'percent' });
-    expect(formatter).toBeInstanceOf((globalThis as any).com.github.mikephil.charting.formatter.PercentFormatter);
-    expect(ctorCalls).toEqual(['percent']);
-  });
-
-  it("resolves 'date' to a ValueFormatter that delegates to SimpleDateFormat", () => {
+  it("resolves 'date' to a formatter that formats epoch millis with valueFormatterPattern", () => {
     let lastPattern = '';
-
     (globalThis as any).java = {
       text: {
         SimpleDateFormat: class {
@@ -238,21 +178,9 @@ describe('style-helpers Android', () => {
       },
       util: {
         Date: class {
-          public time: number;
-          constructor(time: number) {
-            this.time = time;
-          }
+          constructor(public time: number) {}
         },
         Locale: { getDefault: () => 'en-US' },
-      },
-    };
-
-    (globalThis as any).com.github.mikephil.charting.formatter = {
-      ValueFormatter: class {
-        public impl: any;
-        constructor(impl: any) {
-          this.impl = impl;
-        }
       },
     };
 
@@ -260,22 +188,12 @@ describe('style-helpers Android', () => {
       valueFormatter: 'date',
       valueFormatterPattern: 'yyyy-MM-dd',
     });
-    expect(lastPattern).toBe('yyyy-MM-dd');
 
-    const result = formatter.impl.getFormattedValue(1_700_000_000_000);
-    expect(result).toBe('[1700000000000]');
+    expect(lastPattern).toBe('yyyy-MM-dd');
+    expect(formatter.impl.getAxisLabel(1_700_000_000_000)).toBe('[1700000000000]');
   });
 
-  it("resolves 'labelByXValue' with sparse valueFormatterLabels", () => {
-    (globalThis as any).com.github.mikephil.charting.formatter = {
-      ValueFormatter: class {
-        public impl: any;
-        constructor(impl: any) {
-          this.impl = impl;
-        }
-      },
-    };
-
+  it("resolves 'labelByXValue' with sparse valueFormatterLabels, falling back to the raw value", () => {
     const formatter = resolveAxisValueFormatterAndroid({
       valueFormatter: 'labelByXValue',
       valueFormatterLabels: [
@@ -290,62 +208,11 @@ describe('style-helpers Android', () => {
   });
 
   it('applies dual y-axis styling including zero line and position mapping', () => {
-    const leftAxis: any = {
-      setTextColor: vi.fn(),
-      setPosition: vi.fn(),
-      setDrawZeroLine: vi.fn(),
-      setZeroLineWidth: vi.fn(),
-      setZeroLineColor: vi.fn(),
-      setEnabled: vi.fn(),
-      setDrawGridLines: vi.fn(),
-      setDrawAxisLine: vi.fn(),
-      setDrawLabels: vi.fn(),
-      setTextSize: vi.fn(),
-      setGridColor: vi.fn(),
-      setGridLineWidth: vi.fn(),
-      setAxisLineColor: vi.fn(),
-      setAxisLineWidth: vi.fn(),
-      setAxisMinimum: vi.fn(),
-      setAxisMaximum: vi.fn(),
-      setLabelCount: vi.fn(),
-      setGranularity: vi.fn(),
-      setGranularityEnabled: vi.fn(),
-      setInverted: vi.fn(),
-      setSpaceTop: vi.fn(),
-      setSpaceBottom: vi.fn(),
-    };
-    const rightAxis: any = {
-      setTextColor: vi.fn(),
-      setPosition: vi.fn(),
-      setEnabled: vi.fn(),
-      setDrawGridLines: vi.fn(),
-      setDrawAxisLine: vi.fn(),
-      setDrawLabels: vi.fn(),
-      setTextSize: vi.fn(),
-      setGridColor: vi.fn(),
-      setGridLineWidth: vi.fn(),
-      setAxisLineColor: vi.fn(),
-      setAxisLineWidth: vi.fn(),
-      setAxisMinimum: vi.fn(),
-      setAxisMaximum: vi.fn(),
-      setLabelCount: vi.fn(),
-      setGranularity: vi.fn(),
-      setGranularityEnabled: vi.fn(),
-      setInverted: vi.fn(),
-      setSpaceTop: vi.fn(),
-      setSpaceBottom: vi.fn(),
-      setDrawZeroLine: vi.fn(),
-      setZeroLineWidth: vi.fn(),
-      setZeroLineColor: vi.fn(),
-    };
-    const nativeChart: any = {
-      getAxisLeft: () => leftAxis,
-      getAxisRight: () => rightAxis,
-    };
+    const leftAxis = fakeNative();
+    const rightAxis = fakeNative();
 
-    const retainedChartObjects: any[] = [];
     applyYAxisDualAndroid(
-      nativeChart,
+      fakeNative({ getAxisLeft: () => leftAxis, getAxisRight: () => rightAxis }),
       {
         left: {
           textColor: '#FFFFFF',
@@ -357,29 +224,23 @@ describe('style-helpers Android', () => {
           position: 'OUTSIDE_CHART',
         },
       },
-      retainedChartObjects,
+      [],
     );
 
-    expect(leftAxis.setTextColor).toHaveBeenCalledWith(0xff112233);
+    expect(leftAxis.setTextColor).toHaveBeenCalledWith(0xffffff);
     expect(leftAxis.setPosition).toHaveBeenCalledWith('INSIDE');
     expect(leftAxis.setDrawZeroLine).toHaveBeenCalledWith(true);
     expect(leftAxis.setZeroLineWidth).toHaveBeenCalledWith(2);
-    expect(leftAxis.setZeroLineColor).toHaveBeenCalledWith(0xff112233);
+    expect(leftAxis.setZeroLineColor).toHaveBeenCalledWith(0x00ff00);
 
-    expect(rightAxis.setTextColor).toHaveBeenCalledWith(0xff112233);
+    expect(rightAxis.setTextColor).toHaveBeenCalledWith(0xff00ff);
     expect(rightAxis.setPosition).toHaveBeenCalledWith('OUTSIDE');
   });
 
   it('applies description styling and optional position', () => {
-    const nativeDescription: any = {
-      setText: vi.fn(),
-      setTextColor: vi.fn(),
-      setTextSize: vi.fn(),
-      setPosition: vi.fn(),
-    };
-    const nativeChart: any = { getDescription: () => nativeDescription };
+    const nativeDescription = fakeNative();
 
-    applyDescriptionAndroid(nativeChart, {
+    applyDescriptionAndroid(fakeNative({ getDescription: () => nativeDescription }), {
       text: 'Sample',
       textColor: '#FFFFFF',
       textSize: 16,
@@ -388,7 +249,7 @@ describe('style-helpers Android', () => {
     });
 
     expect(nativeDescription.setText).toHaveBeenCalledWith('Sample');
-    expect(nativeDescription.setTextColor).toHaveBeenCalledWith(0xff112233);
+    expect(nativeDescription.setTextColor).toHaveBeenCalledWith(0xffffff);
     expect(nativeDescription.setTextSize).toHaveBeenCalledWith(16);
     expect(nativeDescription.setPosition).toHaveBeenCalledWith(10, 20);
   });
