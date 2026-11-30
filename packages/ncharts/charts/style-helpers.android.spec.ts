@@ -53,9 +53,17 @@ describe('style-helpers Android', () => {
   let formatterPkg: Record<string, any>;
 
   beforeEach(() => {
+    const javaArrays = new WeakSet<object>();
+    (Array as any).create = (_type: string, length: number) => {
+      const array = new Array(length).fill(null);
+      javaArrays.add(array);
+      return array;
+    };
     formatterPkg = {
       IndexAxisValueFormatter: class {
-        constructor(public indexLabels: unknown) {}
+        constructor(public indexLabels: unknown) {
+          if (!javaArrays.has(indexLabels as object)) throw new Error('Cannot marshal JavaScript argument to Java type String[]');
+        }
       },
       LargeValueFormatter: class {},
       PercentFormatter: class {},
@@ -151,6 +159,22 @@ describe('style-helpers Android', () => {
     const applied = nativeXAxis.setValueFormatter.mock.lastCall[0];
     expect(applied.labels).toEqual(['Personal Injury Risk', 'Line of Fire', 'Work Practices']);
     expect(retainedChartObjects).toContain(applied);
+  });
+
+  it('labels a y axis by index from a string[] valueFormatter', () => {
+    const leftAxis = fakeNative();
+
+    applyYAxisDualAndroid(fakeNative({ getAxisLeft: () => leftAxis, getAxisRight: () => fakeNative() }), { left: { valueFormatter: ['Low', 'Medium', 'High'] } }, []);
+
+    const applied = leftAxis.setValueFormatter.mock.lastCall[0];
+    expect(applied).toBeInstanceOf(formatterPkg.IndexAxisValueFormatter);
+    expect([...applied.indexLabels]).toEqual(['Low', 'Medium', 'High']);
+  });
+
+  it('resolveAxisValueFormatterAndroid passes string[] labels to IndexAxisValueFormatter as a Java String[]', () => {
+    const formatter = resolveAxisValueFormatterAndroid({ valueFormatter: ['a', 'b'] });
+    expect(formatter).toBeInstanceOf(formatterPkg.IndexAxisValueFormatter);
+    expect([...formatter.indexLabels]).toEqual(['a', 'b']);
   });
 
   it('passes valueFormatterTransform and its expression form to the date and suffix formatters', () => {

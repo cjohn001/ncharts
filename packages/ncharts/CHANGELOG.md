@@ -1,9 +1,16 @@
 ## 1.1.2 (2026-11-30)
 
 ### 🩹 Fixes
-- fix duplicate axis value formatter initialization on Android and iOS
-- fix Android runtime crash when using string arrays as x-axis labels
-- fix TypeScript type safety for Android limit line color configuration
+
+- fix duplicate axis value formatter initialization on Android and iOS ([#7](https://github.com/nstudio/ncharts/pull/7))
+- fix Android runtime crash when using string arrays as x-axis labels ([#7](https://github.com/nstudio/ncharts/pull/7))
+- fix TypeScript type safety for Android limit line color configuration ([#7](https://github.com/nstudio/ncharts/pull/7))
+- Android: string-array labels on a y axis, and `resolveAxisValueFormatterAndroid` with a `string[]`, no longer crash; the labels reach `IndexAxisValueFormatter` as a Java `String[]`
+
+### ❤️ Thank You
+
+- @cjohn001
+- Nathan Walker
 
 ## 1.1.1 (2026-11-30)
 

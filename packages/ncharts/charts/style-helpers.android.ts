@@ -126,7 +126,10 @@ export function resolveAxisValueFormatterAndroid(config: AxisBaseLike): any | un
   if (valueFormatter === undefined) return undefined;
 
   if (Array.isArray(valueFormatter)) {
-    return new com.github.mikephil.charting.formatter.IndexAxisValueFormatter(valueFormatter as any);
+    // The runtime doesn't marshal a JS array to String[] for IndexAxisValueFormatter's overloaded constructor.
+    const labels = Array.create('java.lang.String', valueFormatter.length);
+    valueFormatter.forEach((label, i) => (labels[i] = label));
+    return new com.github.mikephil.charting.formatter.IndexAxisValueFormatter(labels);
   }
 
   switch (valueFormatter) {
