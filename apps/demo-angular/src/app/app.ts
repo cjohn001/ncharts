@@ -1,4 +1,4 @@
-import { Component, NO_ERRORS_SCHEMA, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, NO_ERRORS_SCHEMA, inject } from '@angular/core';
 import { PageRouterOutlet } from '@nativescript/angular';
 import { ThemeService } from './utils';
 
@@ -7,6 +7,7 @@ import { ThemeService } from './utils';
   templateUrl: './app.html',
   imports: [PageRouterOutlet],
   schemas: [NO_ERRORS_SCHEMA],
+  changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class App {
   private themeService = inject(ThemeService);

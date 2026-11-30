@@ -3,19 +3,20 @@
     "rootDir": ".",
     "sourceMap": true,
     "declaration": true,
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
     "noEmitHelpers": true,
     "target": "ES2020",
     "module": "ESNext",
     "lib": ["ESNext", "dom"],
+    "strict": false,
+    "types": ["node"],
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
     "jsx": "react",
-    "baseUrl": ".",
     "plugins": [
       {
         "transform": "@nativescript/webpack/dist/transformers/NativeClass",
@@ -23,16 +24,16 @@
       }
     ],
     "paths": {
-      "@demo/shared": ["tools/demo/index.ts"],
-      "@nstudio/*": ["packages/*"],
-      "@nstudio/nstreamdown": ["packages/nstreamdown/index.d.ts"],
-      "@nstudio/nstreamdown/angular": ["packages/nstreamdown/angular/index.ts"],
-      "@nstudio/nstreamdown/vue": ["packages/nstreamdown/vue/index.ts"],
-      "@nstudio/nstreamdown/react": ["packages/nstreamdown/react/index.ts"],
-      "@nstudio/nstreamdown/solid": ["packages/nstreamdown/solid/index.ts"],
-      "@nstudio/nstreamdown/svelte": ["packages/nstreamdown/svelte/index.ts"],
-      "@nstudio/ncharts": ["packages/ncharts/index.d.ts"],
-      "@nstudio/ncharts/angular": ["packages/ncharts/angular/index.ts"]
+      "@demo/shared": ["./tools/demo/index.ts"],
+      "@nstudio/*": ["./packages/*"],
+      "@nstudio/nstreamdown": ["./packages/nstreamdown/index.d.ts"],
+      "@nstudio/nstreamdown/angular": ["./packages/nstreamdown/angular/index.ts"],
+      "@nstudio/nstreamdown/vue": ["./packages/nstreamdown/vue/index.ts"],
+      "@nstudio/nstreamdown/react": ["./packages/nstreamdown/react/index.ts"],
+      "@nstudio/nstreamdown/solid": ["./packages/nstreamdown/solid/index.ts"],
+      "@nstudio/nstreamdown/svelte": ["./packages/nstreamdown/svelte/index.ts"],
+      "@nstudio/ncharts": ["./packages/ncharts/index.d.ts"],
+      "@nstudio/ncharts/angular": ["./packages/ncharts/angular/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

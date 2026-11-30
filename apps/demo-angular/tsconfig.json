@@ -10,13 +10,15 @@
     "noEmitOnError": true,
     "skipLibCheck": true,
     "lib": ["ESNext", "dom"],
-    "baseUrl": ".",
     "paths": {
-      "~/*": ["src/*"],
-      "@/*": ["src/*"],
+      "~/*": ["./src/*"],
+      "@/*": ["./src/*"],
       "@nstudio/ncharts": ["../../packages/ncharts/index.ios.ts"],
       "@nstudio/ncharts/angular": ["../../packages/ncharts/angular/index.ts"]
     }
+  },
+  "angularCompilerOptions": {
+    "strictTemplates": false
   },
   "include": ["src/tests/**/*.ts", "src/**/*.ios.ts", "src/**/*.android.ts", "../../packages/**/*.ios.ts", "../../packages/**/*.android.ts"],
   "files": ["./src/main.ts", "./references.d.ts", "./src/polyfills.ts"],
