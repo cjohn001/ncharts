@@ -1,3 +1,15 @@
+## 1.1.4 (2026-11-30)
+
+### 🩹 Fixes
+
+- fix Android CombinedChartRenderer initialization crash caused by overriding a native method invoked during superclass construction ([#8](https://github.com/nstudio/ncharts/pull/8))
+- fix custom renderer initialization order to preserve custom sub-renderers after chart data updates ([#8](https://github.com/nstudio/ncharts/pull/8))
+- fix dataset configuration index alignment when optional bar dataset configurations are missing ([#8](https://github.com/nstudio/ncharts/pull/8))
+
+### ❤️ Thank You
+
+- @cjohn001
+
 ## 1.1.3 (2026-11-30)
 
 ### 🩹 Fixes
