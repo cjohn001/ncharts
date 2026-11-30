@@ -187,7 +187,6 @@ export function applyXAxisIOS(nativeChart: any, xAxis: XAxisConfig, retainedChar
   if (xAxis.drawGridLines !== undefined) nativeXAxis.drawGridLinesEnabled = xAxis.drawGridLines;
   if (xAxis.drawAxisLine !== undefined) nativeXAxis.drawAxisLineEnabled = xAxis.drawAxisLine;
   if (xAxis.drawLabels !== undefined) nativeXAxis.drawLabelsEnabled = xAxis.drawLabels;
-  applyAxisValueFormatterIOS(nativeXAxis, xAxis as AxisBaseLike);
   if (xAxis.textColor) {
     const textColor = toUIColor(xAxis.textColor);
     if (textColor) nativeXAxis.labelTextColor = textColor;
@@ -234,7 +233,6 @@ export function applyXAxisIOS(nativeChart: any, xAxis: XAxisConfig, retainedChar
     };
     nativeXAxis.labelPosition = positionMap[xAxis.position] ?? XAxisLabelPosition.Bottom;
   }
-
   if (Array.isArray(xAxis.valueFormatter)) {
     const formatter = NSCustomLabelsArrayAxisValueFormatter.initWithLabels(xAxis.valueFormatter);
     nativeXAxis.valueFormatter = formatter;
@@ -243,6 +241,8 @@ export function applyXAxisIOS(nativeChart: any, xAxis: XAxisConfig, retainedChar
     const formatter = NSDateAxisValueFormatter.initWithPattern(xAxis.valueFormatterPattern, xAxis.valueFormatterTransformExpression, xAxis.valueFormatterTransform);
     nativeXAxis.valueFormatter = formatter;
     retainedChartObjects?.push(formatter);
+  } else {
+    applyAxisValueFormatterIOS(nativeXAxis, xAxis);
   }
 }
 
@@ -253,7 +253,6 @@ export function applyYAxisIOS(axis: any, retainedChartObjects: Array<any>, confi
   if (config.drawGridLines !== undefined) axis.drawGridLinesEnabled = config.drawGridLines;
   if (config.drawAxisLine !== undefined) axis.drawAxisLineEnabled = config.drawAxisLine;
   if (config.drawLabels !== undefined) axis.drawLabelsEnabled = config.drawLabels;
-  applyAxisValueFormatterIOS(axis, config as AxisBaseLike);
   if (config.textColor) {
     const textColor = toUIColor(config.textColor);
     if (textColor) axis.labelTextColor = textColor;
@@ -360,6 +359,8 @@ export function applyYAxisIOS(axis: any, retainedChartObjects: Array<any>, confi
     const formatter = NSSuffixValueFormatter.initWithPattern(config.valueFormatterPattern, config.valueFormatterTransformExpression, config.valueFormatterTransform);
     axis.valueFormatter = formatter;
     retainedChartObjects.push(formatter);
+  } else {
+    applyAxisValueFormatterIOS(axis, config);
   }
 }
 

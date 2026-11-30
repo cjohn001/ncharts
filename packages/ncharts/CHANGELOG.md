@@ -1,3 +1,10 @@
+## 1.1.2 (2026-11-30)
+
+### 🩹 Fixes
+- fix duplicate axis value formatter initialization on Android and iOS
+- fix Android runtime crash when using string arrays as x-axis labels
+- fix TypeScript type safety for Android limit line color configuration
+
 ## 1.1.1 (2026-11-30)
 
 ### 🩹 Fixes

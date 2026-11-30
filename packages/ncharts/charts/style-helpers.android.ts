@@ -183,7 +183,6 @@ export function applyXAxisAndroid(nativeChart: any, xAxis: XAxisConfig, retained
   if (xAxis.drawGridLines !== undefined) nativeXAxis.setDrawGridLines(xAxis.drawGridLines);
   if (xAxis.drawAxisLine !== undefined) nativeXAxis.setDrawAxisLine(xAxis.drawAxisLine);
   if (xAxis.drawLabels !== undefined) nativeXAxis.setDrawLabels(xAxis.drawLabels);
-  applyAxisValueFormatterAndroid(nativeXAxis, xAxis as AxisBaseLike);
   if (xAxis.textColor) {
     const textColor = toAndroidColor(xAxis.textColor);
     if (textColor !== undefined) nativeXAxis.setTextColor(textColor);
@@ -234,6 +233,8 @@ export function applyXAxisAndroid(nativeChart: any, xAxis: XAxisConfig, retained
     const formatter = NSDateAxisValueFormatter.initWithPattern(xAxis.valueFormatterPattern, xAxis.valueFormatterTransformExpression, xAxis.valueFormatterTransform);
     nativeXAxis.setValueFormatter(formatter);
     retainedChartObjects?.push(formatter);
+  } else {
+    applyAxisValueFormatterAndroid(nativeXAxis, xAxis);
   }
 }
 
@@ -244,7 +245,6 @@ export function applyYAxisAndroid(axis: any, retainedChartObjects: Array<any>, c
   if (config.drawGridLines !== undefined) axis.setDrawGridLines(config.drawGridLines);
   if (config.drawAxisLine !== undefined) axis.setDrawAxisLine(config.drawAxisLine);
   if (config.drawLabels !== undefined) axis.setDrawLabels(config.drawLabels);
-  applyAxisValueFormatterAndroid(axis, config as AxisBaseLike);
   if (config.textColor) {
     const textColor = toAndroidColor(config.textColor);
     if (textColor !== undefined) axis.setTextColor(textColor);
@@ -311,9 +311,8 @@ export function applyYAxisAndroid(axis: any, retainedChartObjects: Array<any>, c
 
       if (llCfg.lineWidth !== undefined) ll.setLineWidth(llCfg.lineWidth);
 
-      if (llCfg.lineColor) {
-        ll.setLineColor(toAndroidColor(llCfg.lineColor));
-      }
+      const lineColor = toAndroidColor(llCfg.lineColor);
+      if (lineColor !== undefined) ll.setLineColor(lineColor);
 
       // dashed
       if (Array.isArray(llCfg.lineDashLengths) && llCfg.lineDashLengths.length >= 2) {
@@ -324,9 +323,8 @@ export function applyYAxisAndroid(axis: any, retainedChartObjects: Array<any>, c
       }
 
       // label text styling
-      if (llCfg.valueTextColor) {
-        ll.setTextColor(toAndroidColor(llCfg.valueTextColor));
-      }
+      const valueTextColor = toAndroidColor(llCfg.valueTextColor);
+      if (valueTextColor !== undefined) ll.setTextColor(valueTextColor);
       if (llCfg.valueTextSize !== undefined) {
         ll.setTextSize(llCfg.valueTextSize); // float
       }
@@ -348,6 +346,8 @@ export function applyYAxisAndroid(axis: any, retainedChartObjects: Array<any>, c
     const formatter = NSSuffixValueFormatter.initWithPattern(config.valueFormatterPattern, config.valueFormatterTransformExpression, config.valueFormatterTransform);
     axis.setValueFormatter(formatter);
     retainedChartObjects.push(formatter);
+  } else {
+    applyAxisValueFormatterAndroid(axis, config);
   }
 }
 
@@ -379,7 +379,7 @@ export function applyMarkerAndroid(chart: com.github.mikephil.charting.charts.Ch
   if (!chart) return;
 
   if (cfg.enabled !== true) {
-    chart.setMarker(null);
+    chart.setMarker(null as any);
     return;
   }
   if (cfg.markerId) {
