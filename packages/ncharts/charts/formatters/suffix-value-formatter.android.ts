@@ -1,25 +1,23 @@
-import { compileValueFormatterTransform } from './value-formatter-helpers';
+import { compileValueFormatterTransform, type ValueFormatterTransform } from './value-formatter-helpers';
 
 @NativeClass()
 export class NSSuffixValueFormatter extends com.github.mikephil.charting.formatter.ValueFormatter {
   private _decimalFormat: java.text.DecimalFormat;
   private _transform?: (y: number) => number;
 
-  constructor(pattern?: string, transformExpression?: string) {
+  constructor(pattern?: string, transformExpression?: string, transform?: ValueFormatterTransform) {
     super();
 
     const parsed = NSSuffixValueFormatter.parsePattern(pattern);
     this._decimalFormat = NSSuffixValueFormatter.createFormatter(parsed);
 
-    if (transformExpression) {
-      this._transform = compileValueFormatterTransform(transformExpression);
-    }
+    this._transform = transform ?? compileValueFormatterTransform(transformExpression);
 
     return global.__native(this);
   }
 
-  public static initWithPattern(pattern?: string, transformExpression?: string): NSSuffixValueFormatter {
-    return new NSSuffixValueFormatter(pattern, transformExpression);
+  public static initWithPattern(pattern?: string, transformExpression?: string, transform?: ValueFormatterTransform): NSSuffixValueFormatter {
+    return new NSSuffixValueFormatter(pattern, transformExpression, transform);
   }
 
   public getFormattedValue(value: number): string {
@@ -31,7 +29,7 @@ export class NSSuffixValueFormatter extends com.github.mikephil.charting.formatt
       try {
         transformedValue = this._transform(value);
       } catch (err) {
-        console.error('valueFormatterTransformExpression execution failed:', err);
+        console.error('valueFormatterTransform execution failed:', err);
         return '';
       }
     }

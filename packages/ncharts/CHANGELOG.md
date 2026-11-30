@@ -1,3 +1,21 @@
+## 1.1.1 (2026-11-30)
+
+### 🩹 Fixes
+
+- value formatter expressions (`valueFormatterTransformExpression`) are evaluated by a small arithmetic parser instead of `eval`, so apps compiled with `@nstudio/nativescript-compiler` (9.2.0-alpha.24 or later) accept the plugin ([nativescript-compiler#40](https://github.com/nstudio/nativescript-compiler/issues/40))
+
+### 🚀 Features
+
+- `valueFormatterTransform`: an axis or value formatter option that takes a `(y: number) => number` function, the typed alternative to `valueFormatterTransformExpression`
+
+### 📖 Docs
+
+- the Angular example imports `LineChartDirective`
+
+### ❤️ Thank You
+
+- Nathan Walker
+
 ## 1.1.0 (2026-06-07)
 
 ### 🚀 Features

@@ -26,11 +26,11 @@ vi.mock('@nativescript/core', () => {
 
 // These modules subclass native classes at load time, which needs the iOS runtime.
 vi.mock('./default-marker.ios', () => ({ NChartsDefaultMarker: {} }));
-vi.mock('./formatters/date-formatters.ios', () => ({ NSDateAxisValueFormatter: {} }));
+vi.mock('./formatters/date-formatters.ios', () => ({ NSDateAxisValueFormatter: { initWithPattern: (...args: unknown[]) => ({ args }) } }));
 vi.mock('./formatters/custom-labels-array-formatter.ios', () => ({
   NSCustomLabelsArrayAxisValueFormatter: { initWithLabels: (labels: string[]) => ({ labels }) },
 }));
-vi.mock('./formatters/suffix-value-formatter.ios', () => ({ NSSuffixValueFormatter: {} }));
+vi.mock('./formatters/suffix-value-formatter.ios', () => ({ NSSuffixValueFormatter: { initWithPattern: (...args: unknown[]) => ({ args }) } }));
 
 /** A native object that records property writes and answers any method call with a vi.fn(). */
 function fakeNative(props: Record<string, any> = {}): any {
@@ -128,6 +128,22 @@ describe('style-helpers iOS', () => {
 
     expect(nativeXAxis.valueFormatter).toEqual({ labels: ['Personal Injury Risk', 'Line of Fire'] });
     expect(retainedChartObjects).toContain(nativeXAxis.valueFormatter);
+  });
+
+  it('passes valueFormatterTransform and its expression form to the date and suffix formatters', () => {
+    captureFormatterBlocks();
+    (globalThis as any).NSDateFormatter = { alloc: () => ({ init: () => ({}) }) };
+    const transform = (y: number) => y * 60000;
+    const nativeXAxis = fakeNative({ labelFont: fakeFont() });
+    const leftAxis = fakeNative({ labelFont: fakeFont() });
+    const retainedChartObjects: any[] = [];
+
+    applyXAxisIOS(fakeNative({ xAxis: nativeXAxis }), { valueFormatter: 'date', valueFormatterPattern: 'MMM dd', valueFormatterTransformExpression: '(y) => y', valueFormatterTransform: transform }, retainedChartObjects);
+    applyYAxisDualIOS(fakeNative({ leftAxis, rightAxis: fakeNative() }), { left: { valueFormatter: 'suffix', valueFormatterPattern: '0.0 kg', valueFormatterTransform: transform } }, retainedChartObjects);
+
+    expect(nativeXAxis.valueFormatter).toEqual({ args: ['MMM dd', '(y) => y', transform] });
+    expect(leftAxis.valueFormatter).toEqual({ args: ['0.0 kg', undefined, transform] });
+    expect(retainedChartObjects).toEqual([nativeXAxis.valueFormatter, leftAxis.valueFormatter]);
   });
 
   it('resolveAxisValueFormatterIOS returns undefined for missing/unknown formatter', () => {

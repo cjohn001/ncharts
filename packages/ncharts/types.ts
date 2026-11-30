@@ -244,7 +244,18 @@ export interface AxisBase {
   valueFormatter?: 'largeValue' | 'percent' | 'suffix' | 'date' | 'labelByXValue' | string | string[];
   /** Value formatter pattern (for `valueFormatter: 'date'`); platform-specific date pattern, e.g. `'MMM dd'`. */
   valueFormatterPattern?: string;
-  /** Optional JS function expression (y:number) => number applied before value formatting. */
+  /**
+   * Function applied to each value before formatting (`valueFormatter` `'date'` on the x axis, `'suffix'`/`'percent'` on
+   * the y axes), e.g. `(y) => baseTimestamp + y * 60000`. Preferred over `valueFormatterTransformExpression`, and used
+   * instead of it when both are set.
+   */
+  valueFormatterTransform?: (y: number) => number;
+  /**
+   * The same transform as source text, for configs that must stay plain data (JSON): `y => expr`, `(y) => expr`,
+   * `(y) => { return expr; }` or `function (y) { return expr; }`, where `expr` uses numbers, the parameter,
+   * `+ - * / % **`, comparisons, `! && ||`, `?:` and `Math` functions/constants. It is interpreted, not evaluated as
+   * JavaScript; anything else is logged and ignored.
+   */
   valueFormatterTransformExpression?: string;
   /** Mapped labels for `valueFormatter: 'labelByXValue'`; if a label is missing for a value, the raw value is shown. */
   valueFormatterLabels?: Array<{ x: number; label: string }>;

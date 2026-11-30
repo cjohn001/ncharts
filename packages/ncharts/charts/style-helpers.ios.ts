@@ -103,6 +103,7 @@ interface AxisBaseLike {
   valueFormatter?: 'largeValue' | 'percent' | 'suffix' | 'date' | 'labelByXValue' | string | string[];
   valueFormatterPattern?: string;
   valueFormatterTransformExpression?: string;
+  valueFormatterTransform?: (y: number) => number;
   valueFormatterLabels?: Array<{ x: number; label: string }>;
 }
 
@@ -239,7 +240,7 @@ export function applyXAxisIOS(nativeChart: any, xAxis: XAxisConfig, retainedChar
     nativeXAxis.valueFormatter = formatter;
     retainedChartObjects?.push(formatter);
   } else if (xAxis.valueFormatter === 'date') {
-    const formatter = NSDateAxisValueFormatter.initWithPattern(xAxis.valueFormatterPattern, xAxis.valueFormatterTransformExpression);
+    const formatter = NSDateAxisValueFormatter.initWithPattern(xAxis.valueFormatterPattern, xAxis.valueFormatterTransformExpression, xAxis.valueFormatterTransform);
     nativeXAxis.valueFormatter = formatter;
     retainedChartObjects?.push(formatter);
   }
@@ -356,7 +357,7 @@ export function applyYAxisIOS(axis: any, retainedChartObjects: Array<any>, confi
     }
   }
   if (config.valueFormatter === 'percent' || config.valueFormatter === 'suffix') {
-    const formatter = NSSuffixValueFormatter.initWithPattern(config.valueFormatterPattern, config.valueFormatterTransformExpression);
+    const formatter = NSSuffixValueFormatter.initWithPattern(config.valueFormatterPattern, config.valueFormatterTransformExpression, config.valueFormatterTransform);
     axis.valueFormatter = formatter;
     retainedChartObjects.push(formatter);
   }

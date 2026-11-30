@@ -1,4 +1,4 @@
-import { compileValueFormatterTransform } from './value-formatter-helpers';
+import { compileValueFormatterTransform, type ValueFormatterTransform } from './value-formatter-helpers';
 
 /**
  * Axis formatter for timestamps.
@@ -14,7 +14,11 @@ import { compileValueFormatterTransform } from './value-formatter-helpers';
  *   x = (timestamp - baseTimestamp) / 60000
  *
  * To reconstruct the original timestamp for formatting, use
- * `valueFormatterTransformExpression`, e.g.:
+ * `valueFormatterTransform`, e.g.:
+ *
+ *   valueFormatterTransform: (y) => baseTimestamp + y * 60000
+ *
+ * or its string form `valueFormatterTransformExpression`:
  *
  *   `(y) => ${baseTimestamp} + y * 60000`
  *
@@ -28,8 +32,9 @@ export class NSDateAxisValueFormatter extends com.github.mikephil.charting.forma
   /**
    * @param pattern JS-like pattern (e.g. 'd. MMM HH:mm', 'YYYY-MM-DD HH:mm')
    * @param valueFormatterTransformExpression optional expression to transform axis values to date in ms
+   * @param valueFormatterTransform optional function to transform axis values to date in ms; takes precedence over the expression
    */
-  constructor(pattern?: string, valueFormatterTransformExpression?: string) {
+  constructor(pattern?: string, valueFormatterTransformExpression?: string, valueFormatterTransform?: ValueFormatterTransform) {
     super();
 
     const locale = java.util.Locale.getDefault();
@@ -39,15 +44,13 @@ export class NSDateAxisValueFormatter extends com.github.mikephil.charting.forma
     this._formatter = new java.text.SimpleDateFormat(javaPattern, locale);
     this._formatter.setTimeZone(tz);
 
-    if (valueFormatterTransformExpression) {
-      this._transform = compileValueFormatterTransform(valueFormatterTransformExpression);
-    }
+    this._transform = valueFormatterTransform ?? compileValueFormatterTransform(valueFormatterTransformExpression);
 
     return global.__native(this);
   }
 
-  public static initWithPattern(pattern?: string, valueFormatterTransformExpression?: string): NSDateAxisValueFormatter {
-    return new NSDateAxisValueFormatter(pattern, valueFormatterTransformExpression);
+  public static initWithPattern(pattern?: string, valueFormatterTransformExpression?: string, valueFormatterTransform?: ValueFormatterTransform): NSDateAxisValueFormatter {
+    return new NSDateAxisValueFormatter(pattern, valueFormatterTransformExpression, valueFormatterTransform);
   }
 
   public getAxisLabel(value: number, axis: com.github.mikephil.charting.components.AxisBase): string {
@@ -62,7 +65,7 @@ export class NSDateAxisValueFormatter extends com.github.mikephil.charting.forma
       try {
         transformedValue = this._transform(value);
       } catch (err) {
-        console.error('valueFormatterTransformExpression execution failed:', err);
+        console.error('valueFormatterTransform execution failed:', err);
         return '';
       }
     }

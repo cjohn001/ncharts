@@ -1,4 +1,4 @@
-import { compileValueFormatterTransform } from './value-formatter-helpers';
+import { compileValueFormatterTransform, type ValueFormatterTransform } from './value-formatter-helpers';
 
 /**
  * Axis formatter for timestamps.
@@ -14,7 +14,11 @@ import { compileValueFormatterTransform } from './value-formatter-helpers';
  *   x = (timestamp - baseTimestamp) / 60000
  *
  * To reconstruct the original timestamp for formatting, use
- * `valueFormatterTransformExpression`, e.g.:
+ * `valueFormatterTransform`, e.g.:
+ *
+ *   valueFormatterTransform: (y) => baseTimestamp + y * 60000
+ *
+ * or its string form `valueFormatterTransformExpression`:
  *
  *   `(y) => ${baseTimestamp} + y * 60000`
  *
@@ -30,7 +34,7 @@ export class NSDateAxisValueFormatter extends NSObject implements ChartAxisValue
   private _formatter!: NSDateFormatter;
   private _transform?: (y: number) => number;
 
-  public static initWithPattern(pattern?: string, valueFormatterTransformExpression?: string): NSDateAxisValueFormatter {
+  public static initWithPattern(pattern?: string, valueFormatterTransformExpression?: string, valueFormatterTransform?: ValueFormatterTransform): NSDateAxisValueFormatter {
     const obj = <NSDateAxisValueFormatter>NSDateAxisValueFormatter.new();
 
     const df = NSDateFormatter.new();
@@ -40,9 +44,7 @@ export class NSDateAxisValueFormatter extends NSObject implements ChartAxisValue
     df.dateFormat = obj._normalizeJsLikeDatePatternToApple(pattern);
     obj._formatter = df;
 
-    if (valueFormatterTransformExpression) {
-      obj._transform = compileValueFormatterTransform(valueFormatterTransformExpression);
-    }
+    obj._transform = valueFormatterTransform ?? compileValueFormatterTransform(valueFormatterTransformExpression);
     return obj;
   }
 
@@ -54,7 +56,7 @@ export class NSDateAxisValueFormatter extends NSObject implements ChartAxisValue
       try {
         transformedValue = this._transform(value);
       } catch (err) {
-        console.error('valueFormatterTransformExpression execution failed:', err);
+        console.error('valueFormatterTransform execution failed:', err);
         return '';
       }
     }

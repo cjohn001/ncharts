@@ -30,12 +30,12 @@ bun add @nstudio/ncharts
 ### Angular
 
 ```typescript
-import { registerNchartsElements, LineChart } from '@nstudio/ncharts/angular';
+import { registerNchartsElements, LineChartDirective, type LineChartData } from '@nstudio/ncharts/angular';
 registerNchartsElements();
 
 @Component({
   template: `<LineChart [data]="chartData" />`,
-  imports: [LineChart]
+  imports: [LineChartDirective]
 })
 export class MyComponent {
   chartData: LineChartData = { dataSets: [{ label: 'Sales', values: [{ x: 0, y: 45 }] }] };
@@ -116,6 +116,21 @@ const data = { dataSets: [{ label: 'Sales', values: [{ x: 0, y: 45 }] }] };
   pinchZoom="true"
 />
 ```
+
+### Transforming Values Before Formatting
+
+`valueFormatterTransform` maps each value before it is formatted, on the x axis with `valueFormatter: 'date'` and on the y axes with `'suffix'` or `'percent'`. For example, chart minutes since a base timestamp (MPAndroidChart stores values as 32-bit floats) and label them as dates:
+
+```ts
+const base = Date.parse('2026-01-01T00:00:00Z');
+const xAxis = {
+  valueFormatter: 'date',
+  valueFormatterPattern: 'MMM dd HH:mm',
+  valueFormatterTransform: (y: number) => base + y * 60000,
+};
+```
+
+When the config has to stay plain data (e.g. loaded from JSON), `valueFormatterTransformExpression` takes the same transform as a string: `` `(y) => ${base} + y * 60000` ``. The string is interpreted, not run as JavaScript, so it is limited to one-parameter functions (`y => …`, `(y) => …`, `(y) => { return …; }`, `function (y) { return …; }`) over numbers, the parameter, `+ - * / % **`, comparisons, `! && ||`, `?:`, parentheses and `Math` functions/constants (`Math.round`, `Math.max`, `Math.PI`, …). An expression outside that set is logged and ignored. When both options are set, `valueFormatterTransform` is used.
 
 ### Dark Background Label Colors
 

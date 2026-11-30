@@ -1,4 +1,4 @@
-import { compileValueFormatterTransform } from './value-formatter-helpers';
+import { compileValueFormatterTransform, type ValueFormatterTransform } from './value-formatter-helpers';
 
 @NativeClass()
 export class NSSuffixValueFormatter extends NSObject implements ChartAxisValueFormatter, ChartValueFormatter {
@@ -7,12 +7,10 @@ export class NSSuffixValueFormatter extends NSObject implements ChartAxisValueFo
   private _formatter: NSNumberFormatter;
   private _transform?: (y: number) => number;
 
-  public static initWithPattern(pattern?: string, transformExpression?: string): NSSuffixValueFormatter {
+  public static initWithPattern(pattern?: string, transformExpression?: string, transform?: ValueFormatterTransform): NSSuffixValueFormatter {
     const formatter = <NSSuffixValueFormatter>NSSuffixValueFormatter.new();
     formatter._formatter = NSSuffixValueFormatter.createFormatter(pattern);
-    if (transformExpression) {
-      formatter._transform = compileValueFormatterTransform(transformExpression);
-    }
+    formatter._transform = transform ?? compileValueFormatterTransform(transformExpression);
     return formatter;
   }
 
@@ -33,7 +31,7 @@ export class NSSuffixValueFormatter extends NSObject implements ChartAxisValueFo
       try {
         transformedValue = this._transform(value);
       } catch (err) {
-        console.error('valueFormatterTransformExpression execution failed:', err);
+        console.error('valueFormatterTransform execution failed:', err);
         return '';
       }
     }

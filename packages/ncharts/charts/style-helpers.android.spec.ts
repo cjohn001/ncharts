@@ -26,13 +26,13 @@ vi.mock('@nativescript/core', () => {
 
 // These modules subclass native classes at load time, which needs the Android runtime.
 vi.mock('./default-marker.android', () => ({ NChartsDefaultMarker: {} }));
-vi.mock('./formatters/date-formatters.android', () => ({ NSDateAxisValueFormatter: {} }));
+vi.mock('./formatters/date-formatters.android', () => ({ NSDateAxisValueFormatter: { initWithPattern: (...args: unknown[]) => ({ args }) } }));
 vi.mock('./formatters/custom-labels-array-formatter.android', () => ({
   NSCustomLabelsArrayFormatter: class {
     constructor(public labels: string[]) {}
   },
 }));
-vi.mock('./formatters/suffix-value-formatter.android', () => ({ NSSuffixValueFormatter: {} }));
+vi.mock('./formatters/suffix-value-formatter.android', () => ({ NSSuffixValueFormatter: { initWithPattern: (...args: unknown[]) => ({ args }) } }));
 
 /** A native object that answers any method call with a vi.fn(). */
 function fakeNative(props: Record<string, any> = {}): any {
@@ -151,6 +151,21 @@ describe('style-helpers Android', () => {
     const applied = nativeXAxis.setValueFormatter.mock.lastCall[0];
     expect(applied.labels).toEqual(['Personal Injury Risk', 'Line of Fire', 'Work Practices']);
     expect(retainedChartObjects).toContain(applied);
+  });
+
+  it('passes valueFormatterTransform and its expression form to the date and suffix formatters', () => {
+    (globalThis as any).java = { text: { SimpleDateFormat: class {} }, util: { Locale: { getDefault: () => 'en' } } };
+    const transform = (y: number) => y * 60000;
+    const nativeXAxis = fakeNative();
+    const leftAxis = fakeNative();
+    const retainedChartObjects: any[] = [];
+
+    applyXAxisAndroid(fakeNative({ getXAxis: () => nativeXAxis }), { valueFormatter: 'date', valueFormatterPattern: 'MMM dd', valueFormatterTransformExpression: '(y) => y', valueFormatterTransform: transform }, retainedChartObjects);
+    applyYAxisDualAndroid(fakeNative({ getAxisLeft: () => leftAxis, getAxisRight: () => fakeNative() }), { left: { valueFormatter: 'suffix', valueFormatterPattern: '0.0 kg', valueFormatterTransform: transform } }, retainedChartObjects);
+
+    expect(nativeXAxis.setValueFormatter.mock.lastCall[0]).toEqual({ args: ['MMM dd', '(y) => y', transform] });
+    expect(leftAxis.setValueFormatter.mock.lastCall[0]).toEqual({ args: ['0.0 kg', undefined, transform] });
+    expect(retainedChartObjects).toHaveLength(2);
   });
 
   it('resolveAxisValueFormatterAndroid returns undefined for missing/unknown formatter', () => {
