@@ -1,3 +1,9 @@
+## 1.1.3 (2026-11-30)
+
+### 🩹 Fixes
+
+- Angular: the `(select)` output is typed as the `ChartSelectEvent` it emits (`event.data` holds the `ChartSelectData`), so templates type-check under Angular 22's strict templates
+
 ## 1.1.2 (2026-11-30)
 
 ### 🩹 Fixes

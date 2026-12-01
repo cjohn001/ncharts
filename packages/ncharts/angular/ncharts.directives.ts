@@ -5,7 +5,7 @@
  * Uses signal inputs for zoneless compatibility
  */
 import { Directive, ElementRef, input, output, effect, OnDestroy, AfterViewInit, untracked } from '@angular/core';
-import type { LineChartData, BarChartData, PieChartData, ScatterChartData, BubbleChartData, CandleChartData, RadarChartData, CombinedChartData, ChartAnimation, LegendConfig, XAxisConfig, YAxisConfig, YAxisConfigDual, ChartDescription, MarkerConfig, Highlight, ChartSelectEvent, ChartGestureEvent, ChartColor, ChartSelectData } from '@nstudio/ncharts';
+import type { LineChartData, BarChartData, PieChartData, ScatterChartData, BubbleChartData, CandleChartData, RadarChartData, CombinedChartData, ChartAnimation, LegendConfig, XAxisConfig, YAxisConfig, YAxisConfigDual, ChartDescription, MarkerConfig, Highlight, ChartSelectEvent, ChartGestureEvent, ChartColor } from '@nstudio/ncharts';
 
 // ============================================================================
 // Base Chart Directive
@@ -30,7 +30,7 @@ export abstract class ChartBaseDirective implements OnDestroy, AfterViewInit {
   highlights = input<Highlight[]>();
 
   // Common outputs
-  select = output<ChartSelectData>();
+  select = output<ChartSelectEvent>();
   deselect = output<void>();
   gesture = output<ChartGestureEvent>();
 
