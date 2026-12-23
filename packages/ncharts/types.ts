@@ -412,6 +412,12 @@ export interface PlotBandTextConfig {
   textAboveData?: boolean;
 }
 
+export interface PlotBandBorderConfig {
+  /** border color */
+  color: string;
+  /** border width  */
+  width: number;
+}
 export interface PlotBandConfig {
   /** Lower bound (axis value) */
   from?: number;
@@ -423,6 +429,8 @@ export interface PlotBandConfig {
   fillAlpha?: number;
   /** reference axis */
   axis?: 'LEFT' | 'RIGHT';
+  /** border to draw on top of plotband */
+  borderTop?: PlotBandBorderConfig;
   /** Optional text drawn inside the band */
   text?: PlotBandTextConfig;
 }

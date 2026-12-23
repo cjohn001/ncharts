@@ -250,7 +250,6 @@ export abstract class BarLineChartBaseDirective extends ChartBaseDirective {
   drawBorders = input<boolean>();
   borderColor = input<ChartColor>();
   borderWidth = input<number>();
-  minOffset = input<number>();
   maxVisibleValueCount = input<number>();
   autoScaleMinMaxEnabled = input<boolean>();
   keepPositionOnRotation = input<boolean>();
@@ -302,13 +301,6 @@ export abstract class BarLineChartBaseDirective extends ChartBaseDirective {
       const value = this.borderWidth();
       if (this.initialized && value !== undefined) {
         this.chart.borderWidth = value;
-      }
-    });
-
-    effect(() => {
-      const value = this.minOffset();
-      if (this.initialized && value !== undefined) {
-        this.chart.minOffset = value;
       }
     });
 
@@ -383,9 +375,6 @@ export abstract class BarLineChartBaseDirective extends ChartBaseDirective {
 
     const borderWidth = this.borderWidth();
     if (borderWidth !== undefined) this.chart.borderWidth = borderWidth;
-
-    const minOffset = this.minOffset();
-    if (minOffset !== undefined) this.chart.minOffset = minOffset;
 
     const maxVisibleValueCount = this.maxVisibleValueCount();
     if (maxVisibleValueCount !== undefined) this.chart.maxVisibleValueCount = maxVisibleValueCount;

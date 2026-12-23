@@ -1,12 +1,13 @@
 /**
  * LineChart - Android Implementation
  */
-import { LineChartBase, ChartAnimation, LegendConfig, XAxisConfig, YAxisConfigDual, ChartDescription, MarkerConfig, Highlight, LineDataSetConfig, nchartsLog, nchartsError, animationProperty, ViewPortOffset, extraOffsetsProperty, touchEnabledProperty, dragEnabledProperty, scaleEnabledProperty, pinchZoomProperty, highlightPerDragEnabledProperty, highlightPerTapEnabledProperty } from '../common';
+import { LineChartBase, ChartAnimation, LegendConfig, XAxisConfig, YAxisConfigDual, ChartDescription, MarkerConfig, Highlight, LineDataSetConfig, nchartsLog, nchartsError, animationProperty, ViewPortOffset, extraOffsetsProperty, touchEnabledProperty, dragEnabledProperty, scaleEnabledProperty, pinchZoomProperty, highlightPerDragEnabledProperty, highlightPerTapEnabledProperty, viewPortOffsetsProperty, minOffsetProperty } from '../common';
 import { toAndroidColor } from './utils';
 import { applyNoDataTextColorAndroid, applyLegendAndroid, applyXAxisAndroid, applyYAxisDualAndroid, applyDescriptionAndroid, applyMarkerAndroid } from './style-helpers.android';
 import { LineChartPlotBandsRenderer } from './renderers/line-chart-plotbands-renderer.android';
 import { ChartPagingDetector } from './chart-paging-detector/chart-paging-detector';
 import { NSSuffixValueFormatter } from './formatters/suffix-value-formatter.android';
+import { Utils } from '@nativescript/core';
 
 function applyLineDataSetConfig(dataSet: com.github.mikephil.charting.data.LineDataSet, config: LineDataSetConfig, retainedDataObjects: Array<any>): void {
   if (!dataSet || !config) return;
@@ -331,6 +332,16 @@ export class LineChart extends LineChartBase {
       this._native.invalidate();
     }
   }
+  [viewPortOffsetsProperty.setNative](value: ViewPortOffset): void {
+    if (this._native) {
+      if (value?.left != null && value.top != null && value.right != null && value.bottom != null) {
+        this._native.setViewPortOffsets(Utils.layout.toDevicePixels(value.left), Utils.layout.toDevicePixels(value.top), Utils.layout.toDevicePixels(value.right), Utils.layout.toDevicePixels(value.bottom));
+      } else {
+        this._native.resetViewPortOffsets();
+      }
+      this._native.invalidate();
+    }
+  }
   [touchEnabledProperty.setNative](value: boolean) {
     if (this._native) {
       this._native.setTouchEnabled(value);
@@ -364,6 +375,14 @@ export class LineChart extends LineChartBase {
   [pinchZoomProperty.setNative](value: boolean) {
     if (this._native) {
       this._native.setPinchZoom(value);
+    }
+  }
+
+  [minOffsetProperty.setNative](value: number): void {
+    if (this.nativeChart) {
+      this.nativeChart.setMinOffset(value);
+      this.nativeChart.notifyDataSetChanged();
+      this.nativeChart.invalidate();
     }
   }
 }

@@ -1,7 +1,7 @@
 /**
  * CombinedChart - Android Implementation
  */
-import { CombinedChartBase, ChartAnimation, LegendConfig, XAxisConfig, ChartDescription, MarkerConfig, Highlight, LineDataSetConfig, BarDataSetConfig, ScatterDataSetConfig, BubbleDataSetConfig, CandleDataSetConfig, CombinedChartData, nchartsLog, nchartsError, DrawOrderCombinedChart, ViewPortOffset, extraOffsetsProperty, animationProperty, touchEnabledProperty, dragEnabledProperty, scaleEnabledProperty, pinchZoomProperty, highlightPerDragEnabledProperty, highlightPerTapEnabledProperty, viewPortOffsetsProperty } from '../common';
+import { CombinedChartBase, ChartAnimation, LegendConfig, XAxisConfig, ChartDescription, MarkerConfig, Highlight, LineDataSetConfig, BarDataSetConfig, ScatterDataSetConfig, BubbleDataSetConfig, CandleDataSetConfig, CombinedChartData, nchartsLog, nchartsError, DrawOrderCombinedChart, ViewPortOffset, extraOffsetsProperty, animationProperty, touchEnabledProperty, dragEnabledProperty, scaleEnabledProperty, pinchZoomProperty, highlightPerDragEnabledProperty, highlightPerTapEnabledProperty, viewPortOffsetsProperty, minOffsetProperty } from '../common';
 import { toAndroidColor } from './utils';
 import { applyNoDataTextColorAndroid, applyLegendAndroid, applyXAxisAndroid, applyYAxisDualAndroid, applyDescriptionAndroid, applyMarkerAndroid } from './style-helpers.android';
 import { NSCustomLabelsArrayFormatter } from './formatters/custom-labels-array-formatter.android';
@@ -661,6 +661,14 @@ export class CombinedChart extends CombinedChartBase {
   [highlightPerTapEnabledProperty.setNative](value: boolean) {
     if (this._native) {
       this._native.setHighlightPerTapEnabled(value);
+    }
+  }
+
+  [minOffsetProperty.setNative](value: number): void {
+    if (this.nativeChart) {
+      this.nativeChart.setMinOffset(value);
+      this.nativeChart.notifyDataSetChanged();
+      this.nativeChart.invalidate();
     }
   }
 }

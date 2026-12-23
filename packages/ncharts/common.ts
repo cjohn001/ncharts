@@ -669,6 +669,12 @@ export const viewPortOffsetsProperty = new Property<BarLineChartViewBase, ViewPo
 });
 viewPortOffsetsProperty.register(BarLineChartViewBase);
 
+export const minOffsetProperty = new Property<BarLineChartViewBase, number>({
+  name: 'minOffset',
+  defaultValue: 10,
+  valueConverter: Number,
+});
+minOffsetProperty.register(BarLineChartViewBase);
 ////////////////////////////////////////////////////////////////////////////////////////
 // Pie Chart specific properties
 export const drawHoleProperty = new Property<PieChartBase, boolean>({

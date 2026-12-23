@@ -1,7 +1,7 @@
 /**
  * CombinedChart - iOS Implementation
  */
-import { CombinedChartBase, ChartAnimation, LegendConfig, XAxisConfig, ChartDescription, MarkerConfig, Highlight, LineDataSetConfig, BarDataSetConfig, ScatterDataSetConfig, BubbleDataSetConfig, CandleDataSetConfig, CombinedChartData, nchartsLog, nchartsError, DrawOrderCombinedChart, ViewPortOffset, extraOffsetsProperty, animationProperty, touchEnabledProperty, dragEnabledProperty, scaleEnabledProperty, pinchZoomProperty, highlightPerDragEnabledProperty, highlightPerTapEnabledProperty, viewPortOffsetsProperty } from '../common';
+import { CombinedChartBase, ChartAnimation, LegendConfig, XAxisConfig, ChartDescription, MarkerConfig, Highlight, LineDataSetConfig, BarDataSetConfig, ScatterDataSetConfig, BubbleDataSetConfig, CandleDataSetConfig, CombinedChartData, nchartsLog, nchartsError, DrawOrderCombinedChart, ViewPortOffset, extraOffsetsProperty, animationProperty, touchEnabledProperty, dragEnabledProperty, scaleEnabledProperty, pinchZoomProperty, highlightPerDragEnabledProperty, highlightPerTapEnabledProperty, viewPortOffsetsProperty, minOffsetProperty } from '../common';
 import { toUIColor, parseEasingIOS, parseLineChartModeIOS, parseScatterShapeIOS } from './utils';
 import { applyNoDataTextColorIOS, applyLegendIOS, applyXAxisIOS, applyYAxisDualIOS, applyDescriptionIOS, applyMarkerIOS } from './style-helpers.ios';
 import { NSCustomValueLabelsArrayChartValueFormatter } from './formatters/custom-labels-array-formatter.ios';
@@ -617,6 +617,13 @@ export class CombinedChart extends CombinedChartBase {
   [highlightPerTapEnabledProperty.setNative](value: boolean) {
     if (this._native) {
       this._native.highlightPerTapEnabled = value;
+    }
+  }
+
+  [minOffsetProperty.setNative](value: number): void {
+    if (this.nativeChart) {
+      this.nativeChart.minOffset = value;
+      this.nativeChart.notifyDataSetChanged();
     }
   }
 }

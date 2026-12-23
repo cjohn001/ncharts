@@ -30,11 +30,11 @@
     "@babel/preset-typescript": "^7.23.0",
     "@nativescript-community/svelte-native": "^1.0.32",
     "@nativescript/angular": "^22.0.0",
-    "@nativescript/core": "9.2.0-next.2",
+    "@nativescript/core": "~9.2.1",
     "@nativescript/plugin-tools": "5.5.3",
     "@nativescript/tailwind": "^2.1.1",
-    "@nativescript/types": "~9.1.0",
-    "@nativescript/webpack": "~5.0.42",
+    "@nativescript/types": "~9.2.1",
+    "@nativescript/webpack": "~5.0.44",
     "@ngtools/webpack": "~22.3.0",
     "@nx/vite": "^22.3.3",
     "@nx/vitest": "^22.3.3",
@@ -58,7 +58,7 @@
     "zone.js": "~0.16.0"
   },
   "overrides": {
-    "@nativescript/core": "9.2.0-next.2",
+    "@nativescript/core": "~9.2.1",
     "@nativescript/nx": "^22.0.0",
     "@nx/angular": "^22.0.0",
     "@nx/devkit": "^22.0.0",

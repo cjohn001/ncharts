@@ -1,12 +1,13 @@
 /**
  * BarChart - Android Implementation
  */
-import { BarChartBase, HorizontalBarChartBase, ChartAnimation, LegendConfig, XAxisConfig, YAxisConfigDual, ChartDescription, MarkerConfig, Highlight, BarDataSetConfig, nchartsLog, nchartsError, ViewPortOffset, extraOffsetsProperty, animationProperty, touchEnabledProperty, dragEnabledProperty, scaleEnabledProperty, pinchZoomProperty, highlightPerDragEnabledProperty, highlightPerTapEnabledProperty } from '../common';
+import { BarChartBase, HorizontalBarChartBase, ChartAnimation, LegendConfig, XAxisConfig, YAxisConfigDual, ChartDescription, MarkerConfig, Highlight, BarDataSetConfig, nchartsLog, nchartsError, ViewPortOffset, extraOffsetsProperty, animationProperty, touchEnabledProperty, dragEnabledProperty, scaleEnabledProperty, pinchZoomProperty, highlightPerDragEnabledProperty, highlightPerTapEnabledProperty, viewPortOffsetsProperty, minOffsetProperty } from '../common';
 import { toAndroidColor } from './utils';
 import { applyNoDataTextColorAndroid, applyLegendAndroid, applyXAxisAndroid, applyYAxisDualAndroid, applyDescriptionAndroid, applyMarkerAndroid } from './style-helpers.android';
 import { NSBarChartRenderer } from './renderers/bar-chart-renderer.android';
 import { NSSuffixValueFormatter } from './formatters/suffix-value-formatter.android';
 import { ChartPagingDetector } from './chart-paging-detector/chart-paging-detector';
+import { Utils } from '@nativescript/core';
 
 function applyBarDataSetConfig(dataSet: com.github.mikephil.charting.data.BarDataSet, config: BarDataSetConfig, retainedDataObjects: com.github.mikephil.charting.formatter.ValueFormatter[]): void {
   if (!dataSet || !config) return;
@@ -329,6 +330,16 @@ export class BarChart extends BarChartBase {
       this._native.invalidate();
     }
   }
+  [viewPortOffsetsProperty.setNative](value: ViewPortOffset): void {
+    if (this._native) {
+      if (value?.left != null && value.top != null && value.right != null && value.bottom != null) {
+        this._native.setViewPortOffsets(Utils.layout.toDevicePixels(value.left), Utils.layout.toDevicePixels(value.top), Utils.layout.toDevicePixels(value.right), Utils.layout.toDevicePixels(value.bottom));
+      } else {
+        this._native.resetViewPortOffsets();
+      }
+      this._native.invalidate();
+    }
+  }
   [touchEnabledProperty.setNative](value: boolean) {
     if (this._native) {
       this._native.setTouchEnabled(value);
@@ -362,6 +373,14 @@ export class BarChart extends BarChartBase {
   [highlightPerTapEnabledProperty.setNative](value: boolean) {
     if (this._native) {
       this._native.setHighlightPerTapEnabled(value);
+    }
+  }
+
+  [minOffsetProperty.setNative](value: number): void {
+    if (this.nativeChart) {
+      this.nativeChart.setMinOffset(value);
+      this.nativeChart.notifyDataSetChanged();
+      this.nativeChart.invalidate();
     }
   }
 }

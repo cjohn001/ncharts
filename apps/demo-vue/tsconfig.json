@@ -2,12 +2,11 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "rootDirs": [".", "../.."],
-    "baseUrl": ".",
     "paths": {
       "@nstudio/ncharts": ["../../packages/ncharts/index.d.ts"]
     }
   },
   "include": ["src/**/*.ts", "src/**/*.vue", "types/**/*.d.ts"],
-  "files": ["./references.d.ts", "../../packages/ncharts/references.d.ts"],
+  "files": ["../../node_modules/@nativescript/runtime-types/ns-interop.d.ts", "../../node_modules/@nativescript/core/global-types.d.ts", "./references.d.ts", "../../packages/ncharts/references.d.ts"],
   "exclude": ["node_modules", "platforms"]
 }

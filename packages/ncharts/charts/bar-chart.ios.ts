@@ -1,7 +1,7 @@
 /**
  * BarChart - iOS Implementation
  */
-import { BarChartBase, HorizontalBarChartBase, ChartAnimation, LegendConfig, XAxisConfig, YAxisConfigDual, ChartDescription, MarkerConfig, Highlight, BarDataSetConfig, nchartsLog, nchartsError, ViewPortOffset, extraOffsetsProperty, animationProperty, touchEnabledProperty, dragEnabledProperty, scaleEnabledProperty, pinchZoomProperty, highlightPerDragEnabledProperty, highlightPerTapEnabledProperty } from '../common';
+import { BarChartBase, HorizontalBarChartBase, ChartAnimation, LegendConfig, XAxisConfig, YAxisConfigDual, ChartDescription, MarkerConfig, Highlight, BarDataSetConfig, nchartsLog, nchartsError, ViewPortOffset, extraOffsetsProperty, animationProperty, touchEnabledProperty, dragEnabledProperty, scaleEnabledProperty, pinchZoomProperty, highlightPerDragEnabledProperty, highlightPerTapEnabledProperty, viewPortOffsetsProperty, minOffsetProperty } from '../common';
 import { toUIColor, parseEasingIOS } from './utils';
 import { applyNoDataTextColorIOS, applyLegendIOS, applyXAxisIOS, applyYAxisDualIOS, applyDescriptionIOS, applyMarkerIOS } from './style-helpers.ios';
 import { NSBarChartRenderer } from './renderers/bar-chart-renderer.ios';
@@ -261,15 +261,19 @@ export class BarChart extends BarChartBase {
   protected _applyAnimation(animation: ChartAnimation): void {
     if (!this._native) return;
     const instance = this._native;
-    if (instance.chartAnimator) {
-      instance.chartAnimator.stop();
-    }
-    instance.layer.contents = null;
-    instance.layer.setNeedsDisplay();
-
     const durationX = (animation.durationX ?? 0) / 1000.0;
     const durationY = (animation.durationY ?? 0) / 1000.0;
-
+    instance.chartAnimator?.stop();
+    // Reset renderer buffers before starting an X-axis animation as repeated X animation leads to flickering
+    if (durationX > 0 && instance.data && instance.renderer) {
+      const data = instance.data;
+      try {
+        instance.setValueForKey(null, 'data');
+        instance.renderer.initBuffers();
+      } finally {
+        instance.setValueForKey(data, 'data');
+      }
+    }
     if (durationX > 0 && durationY > 0) {
       const easingX = animation.easingX ? parseEasingIOS(animation.easingX) : 0;
       const easingY = animation.easingY ? parseEasingIOS(animation.easingY) : easingX;
@@ -351,6 +355,13 @@ export class BarChart extends BarChartBase {
     }
   }
 
+  [viewPortOffsetsProperty.setNative](value: ViewPortOffset): void {
+    // HorizontalBarChart does not respect custom viewport offsets.
+    // Its native calculateOffsets() implementation ignores the custom
+    // viewport flag and overwrites the manually configured offsets.
+    // Use extraOffsets instead until this issue is fixed upstream.
+  }
+
   [touchEnabledProperty.setNative](value: boolean) {
     if (this._native) {
       this._native.userInteractionEnabled = value;
@@ -384,6 +395,13 @@ export class BarChart extends BarChartBase {
   [highlightPerTapEnabledProperty.setNative](value: boolean) {
     if (this._native) {
       this._native.highlightPerTapEnabled = value;
+    }
+  }
+
+  [minOffsetProperty.setNative](value: number): void {
+    if (this.nativeChart) {
+      this.nativeChart.minOffset = value;
+      this.nativeChart.notifyDataSetChanged();
     }
   }
 }

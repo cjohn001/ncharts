@@ -1,3 +1,12 @@
+## 1.1.6 (2026-11-30)
+- iOS BarChart: Fixed flickering during repeated X-axis animations by resetting the renderer buffers before restarting the animation.
+- PlotBand renderer: Added support for drawing a boundary line per plotband.
+- Added support for the `viewPortOffsets` property to all BarLineChart types.
+- Converted `minOffset` to a NativeScript property to fix an initialization issue where signals triggered updates before the native chart was available.
+- Updated workspace dependencies to NativeScript 9.2.
+- Fixed NativeClass decorator type resolution.
+- Updated demo apps for NativeScript 9.2, TypeScript 6 and iOS UIScene compatibility.
+
 ## 1.1.5 (2026-11-30)
 
 ### 🚀 Features

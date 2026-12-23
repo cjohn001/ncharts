@@ -5,14 +5,16 @@
   "private": true,
   "dependencies": {
     "@nativescript/core": "file:../../node_modules/@nativescript/core",
-    "@nstudio/ncharts": "file:../../packages/ncharts"
+    "@nstudio/ncharts": "file:../../dist/packages/ncharts"
   },
   "devDependencies": {
-    "@nativescript/android": "~9.0.0",
-    "@nativescript/ios": "~9.0.0",
-    "@nativescript/tailwind": "^2.1.0",
-    "svelte-loader": "^3.2.4",
     "@nativescript-community/svelte-native": "~1.0.32",
+    "@nativescript/android": "9.2.0",
+    "@nativescript/ios": "~9.2.0",
+    "@nativescript/tailwind": "^2.1.0",
+    "@nativescript/types-android": "~9.2.0",
+    "@nativescript/types-ios": "~9.2.0",
+    "svelte-loader": "^3.2.4",
     "svelte-native-preprocessor": "^1.0.0",
     "svelte-preprocess": "^5.1.3"
   },

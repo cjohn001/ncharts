@@ -1,7 +1,7 @@
 /**
  * BubbleChart - iOS Implementation
  */
-import { BubbleChartBase, ChartAnimation, LegendConfig, XAxisConfig, YAxisConfigDual, ChartDescription, MarkerConfig, Highlight, BubbleDataSetConfig, nchartsLog, nchartsError, animationProperty, extraOffsetsProperty, ViewPortOffset } from '../common';
+import { BubbleChartBase, ChartAnimation, LegendConfig, XAxisConfig, YAxisConfigDual, ChartDescription, MarkerConfig, Highlight, BubbleDataSetConfig, nchartsLog, nchartsError, animationProperty, extraOffsetsProperty, ViewPortOffset, viewPortOffsetsProperty, minOffsetProperty } from '../common';
 import { toUIColor, parseEasingIOS } from './utils';
 import { applyNoDataTextColorIOS, applyLegendIOS, applyXAxisIOS, applyYAxisDualIOS, applyDescriptionIOS } from './style-helpers.ios';
 
@@ -262,6 +262,24 @@ export class BubbleChart extends BubbleChartBase {
       this._native.setExtraOffsetsWithLeftTopRightBottom(value.left, value.top, value.right, value.bottom);
       this._native.notifyDataSetChanged();
       this._native.setNeedsDisplay();
+    }
+  }
+
+  [viewPortOffsetsProperty.setNative](value: ViewPortOffset): void {
+    if (this._native) {
+      if (value?.left != null && value.top != null && value.right != null && value.bottom != null) {
+        this._native.setViewPortOffsetsWithLeftTopRightBottom(value.left, value.top, value.right, value.bottom);
+      } else {
+        this._native.resetViewPortOffsets();
+      }
+      this._native.setNeedsDisplay();
+    }
+  }
+
+  [minOffsetProperty.setNative](value: number): void {
+    if (this.nativeChart) {
+      this.nativeChart.minOffset = value;
+      this.nativeChart.notifyDataSetChanged();
     }
   }
 }

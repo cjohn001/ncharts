@@ -20,6 +20,10 @@ export type PreparedBand = {
   to: number;
   fillPaint: any;
   axis: any;
+  borderTop?: {
+    paint: android.graphics.Paint;
+    width: number;
+  };
   text?: PreparedText;
 };
 
@@ -49,6 +53,10 @@ export class PlotBandDrawer {
         if (!g) continue;
 
         c.drawRect(g.left, g.top, g.right, g.bottom, b.fillPaint);
+
+        if (b.borderTop) {
+          c.drawRect(g.left, g.top, g.right, Math.min(g.top + b.borderTop.width, g.bottom), b.borderTop.paint);
+        }
 
         if (b.text && !b.text.aboveData) {
           this._drawText(c, g.left, g.right, g.top, g.height, b.text);
@@ -120,11 +128,23 @@ export class PlotBandDrawer {
       const a = pb.fillAlpha ?? 255;
       fillPaint.setColor(android.graphics.Color.argb(a, col.r, col.g, col.b));
 
+      // Prepare the optional top border.
+      let borderTop: PreparedBand['borderTop'];
+      if (pb.borderTop && pb.borderTop.width > 0) {
+        const paint = new android.graphics.Paint();
+        paint.setStyle(android.graphics.Paint.Style.FILL);
+        paint.setColor(new Color(pb.borderTop.color).android);
+        borderTop = {
+          paint,
+          width: pb.borderTop.width * metrics.density,
+        };
+      }
+
       const axis = pb.axis === 'RIGHT' ? com.github.mikephil.charting.components.YAxis.AxisDependency.RIGHT : com.github.mikephil.charting.components.YAxis.AxisDependency.LEFT;
 
       const t = pb.text;
       if (!t?.text) {
-        return { from: pb.from, to: pb.to, fillPaint, axis } as PreparedBand;
+        return { from: pb.from, to: pb.to, fillPaint, axis, borderTop } as PreparedBand;
       }
 
       const tp = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
@@ -156,7 +176,7 @@ export class PlotBandDrawer {
         aboveData: t.textAboveData ?? false,
       };
 
-      return { from: pb.from, to: pb.to, fillPaint, axis, text } as PreparedBand;
+      return { from: pb.from, to: pb.to, fillPaint, axis, borderTop, text } as PreparedBand;
     });
   }
 

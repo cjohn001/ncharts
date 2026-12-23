@@ -2,12 +2,11 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "rootDirs": [".", "../.."],
-    "baseUrl": ".",
     "paths": {
       "@nstudio/ncharts": ["../../packages/ncharts/index.d.ts"]
     }
   },
   "include": ["src/**/*.ts", "src/**/*.svelte"],
-  "files": ["./types/references.d.ts", "./types/shims.svelte.d.ts"],
+  "files": ["../../node_modules/@nativescript/runtime-types/ns-interop.d.ts", "../../node_modules/@nativescript/core/global-types.d.ts", "./types/references.d.ts", "./types/shims.svelte.d.ts"],
   "exclude": ["node_modules", "platforms"]
 }

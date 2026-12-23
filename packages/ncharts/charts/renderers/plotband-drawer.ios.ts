@@ -21,6 +21,10 @@ type PreparedBand = {
   to: number;
   bandColor: any;
   axis: any;
+  borderTop?: {
+    color: any;
+    width: number;
+  };
   text?: PreparedText;
 };
 
@@ -61,6 +65,11 @@ export class PlotBandDrawer {
       CGContextSetFillColorWithColor(ctx, b.bandColor.CGColor);
       CGContextFillRect(ctx, CGRectMake(rect.origin.x, top, rect.size.width, height));
 
+      if (b.borderTop) {
+        CGContextSetFillColorWithColor(ctx, b.borderTop.color.CGColor);
+        CGContextFillRect(ctx, CGRectMake(rect.origin.x, top, rect.size.width, Math.min(b.borderTop.width, height)));
+      }
+
       if (b.text && !b.text.aboveData) {
         this._drawText(ctx, rect, top, height, b.text);
       }
@@ -100,7 +109,13 @@ export class PlotBandDrawer {
       const base = new Color(pb.fillColor).ios;
       const alpha = (pb.fillAlpha ?? 255) / 255.0;
       const bandColor = base.colorWithAlphaComponent(alpha);
-
+      const borderTop =
+        pb.borderTop && pb.borderTop.width > 0
+          ? {
+              color: new Color(pb.borderTop.color).ios,
+              width: pb.borderTop.width,
+            }
+          : undefined;
       const axis = pb.axis === 'RIGHT' ? AxisDependency.Right : AxisDependency.Left;
 
       const t = pb.text;
@@ -109,6 +124,7 @@ export class PlotBandDrawer {
           from: pb.from,
           to: pb.to,
           bandColor,
+          borderTop,
           axis,
         } as PreparedBand;
       }
@@ -136,6 +152,7 @@ export class PlotBandDrawer {
         from: pb.from,
         to: pb.to,
         bandColor,
+        borderTop,
         axis,
         text,
       } as PreparedBand;

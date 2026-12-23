@@ -22,7 +22,7 @@ const goBack = () => {
 
 <template>
   <Frame id="main-frame" :key="navigationKey">
-    <ChartsHome v-else-if="currentScreen === 'charts'" @back="goBack" @navigate="navigate" />
+    <ChartsHome v-if="currentScreen === 'charts'" @back="goBack" @navigate="navigate" />
     <LineChartDemo v-else-if="currentScreen === 'line'" @back="goBack" />
     <BarChartDemo v-else-if="currentScreen === 'bar'" @back="goBack" />
     <PieChartDemo v-else-if="currentScreen === 'pie'" @back="goBack" />

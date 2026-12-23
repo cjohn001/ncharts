@@ -1,7 +1,7 @@
 /**
  * LineChart - iOS Implementation
  */
-import { LineChartBase, ChartAnimation, LegendConfig, XAxisConfig, YAxisConfigDual, ChartDescription, MarkerConfig, Highlight, LineDataSetConfig, nchartsLog, nchartsError, animationProperty, ViewPortOffset, extraOffsetsProperty, touchEnabledProperty, dragEnabledProperty, scaleEnabledProperty, pinchZoomProperty, highlightPerDragEnabledProperty, highlightPerTapEnabledProperty } from '../common';
+import { LineChartBase, ChartAnimation, LegendConfig, XAxisConfig, YAxisConfigDual, ChartDescription, MarkerConfig, Highlight, LineDataSetConfig, nchartsLog, nchartsError, animationProperty, ViewPortOffset, extraOffsetsProperty, touchEnabledProperty, dragEnabledProperty, scaleEnabledProperty, pinchZoomProperty, highlightPerDragEnabledProperty, highlightPerTapEnabledProperty, viewPortOffsetsProperty, minOffsetProperty } from '../common';
 import { toUIColor, parseEasingIOS, parseLineChartModeIOS } from './utils';
 import { applyNoDataTextColorIOS, applyLegendIOS, applyXAxisIOS, applyYAxisDualIOS, applyDescriptionIOS, applyMarkerIOS } from './style-helpers.ios';
 import { LineChartPlotBandsRenderer } from './renderers/line-chart-plotbands-renderer.ios';
@@ -360,6 +360,18 @@ export class LineChart extends LineChartBase {
       this._native.setNeedsDisplay();
     }
   }
+
+  [viewPortOffsetsProperty.setNative](value: ViewPortOffset): void {
+    if (this._native) {
+      if (value?.left != null && value.top != null && value.right != null && value.bottom != null) {
+        this._native.setViewPortOffsetsWithLeftTopRightBottom(value.left, value.top, value.right, value.bottom);
+      } else {
+        this._native.resetViewPortOffsets();
+      }
+      this._native.setNeedsDisplay();
+    }
+  }
+
   [touchEnabledProperty.setNative](value: boolean) {
     if (this._native) {
       this._native.userInteractionEnabled = value;
@@ -393,6 +405,12 @@ export class LineChart extends LineChartBase {
   [pinchZoomProperty.setNative](value: boolean) {
     if (this._native) {
       this._native.pinchZoomEnabled = value;
+    }
+  }
+  [minOffsetProperty.setNative](value: number): void {
+    if (this.nativeChart) {
+      this.nativeChart.minOffset = value;
+      this.nativeChart.notifyDataSetChanged();
     }
   }
 }

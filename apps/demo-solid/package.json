@@ -12,11 +12,11 @@
     "undom-ng": "^1.1.2"
   },
   "devDependencies": {
-    "@nativescript/android": "~9.0.0",
-    "@nativescript/ios": "~9.0.0",
-    "@nativescript/tailwind": "^2.1.0",
     "@babel/core": "^7.20.5",
     "@babel/preset-env": "^7.20.2",
+    "@nativescript/android": "9.2.0",
+    "@nativescript/ios": "~9.2.0",
+    "@nativescript/tailwind": "^2.1.0",
     "babel": "^6.23.0",
     "babel-loader": "^9.2.0",
     "babel-preset-solid": "^1.9.3",

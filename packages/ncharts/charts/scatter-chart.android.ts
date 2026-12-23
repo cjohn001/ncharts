@@ -1,9 +1,10 @@
 /**
  * ScatterChart - Android Implementation
  */
-import { ScatterChartBase, ChartAnimation, LegendConfig, XAxisConfig, YAxisConfigDual, ChartDescription, MarkerConfig, Highlight, ScatterDataSetConfig, nchartsLog, nchartsError, animationProperty, extraOffsetsProperty, ViewPortOffset } from '../common';
+import { ScatterChartBase, ChartAnimation, LegendConfig, XAxisConfig, YAxisConfigDual, ChartDescription, MarkerConfig, Highlight, ScatterDataSetConfig, nchartsLog, nchartsError, animationProperty, extraOffsetsProperty, ViewPortOffset, viewPortOffsetsProperty, minOffsetProperty } from '../common';
 import { toAndroidColor } from './utils';
 import { applyNoDataTextColorAndroid, applyLegendAndroid, applyXAxisAndroid, applyYAxisDualAndroid, applyDescriptionAndroid } from './style-helpers.android';
+import { Utils } from '@nativescript/core';
 
 function applyScatterDataSetConfig(dataSet: com.github.mikephil.charting.data.ScatterDataSet, config: ScatterDataSetConfig): void {
   if (!dataSet || !config) return;
@@ -242,6 +243,25 @@ export class ScatterChart extends ScatterChartBase {
     if (this._native && value) {
       this._native.setExtraOffsets(value.left, value.top, value.right, value.bottom);
       this._native.invalidate();
+    }
+  }
+
+  [viewPortOffsetsProperty.setNative](value: ViewPortOffset): void {
+    if (this._native) {
+      if (value?.left != null && value.top != null && value.right != null && value.bottom != null) {
+        this._native.setViewPortOffsets(Utils.layout.toDevicePixels(value.left), Utils.layout.toDevicePixels(value.top), Utils.layout.toDevicePixels(value.right), Utils.layout.toDevicePixels(value.bottom));
+      } else {
+        this._native.resetViewPortOffsets();
+      }
+      this._native.invalidate();
+    }
+  }
+
+  [minOffsetProperty.setNative](value: number): void {
+    if (this.nativeChart) {
+      this.nativeChart.setMinOffset(value);
+      this.nativeChart.notifyDataSetChanged();
+      this.nativeChart.invalidate();
     }
   }
 }

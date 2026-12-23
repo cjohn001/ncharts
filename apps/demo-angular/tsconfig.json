@@ -21,6 +21,6 @@
     "strictTemplates": false
   },
   "include": ["src/tests/**/*.ts", "src/**/*.ios.ts", "src/**/*.android.ts", "../../packages/**/*.ios.ts", "../../packages/**/*.android.ts"],
-  "files": ["./src/main.ts", "./references.d.ts", "./src/polyfills.ts"],
+  "files": ["../../node_modules/@nativescript/runtime-types/ns-interop.d.ts", "../../node_modules/@nativescript/core/global-types.d.ts", "./src/main.ts", "./references.d.ts", "./src/polyfills.ts"],
   "exclude": ["node_modules", "platforms", "e2e"]
 }
